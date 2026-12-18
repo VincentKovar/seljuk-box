@@ -25,12 +25,6 @@ In **1200–1201 AD**, the Persian astrolabe-maker **Muhammad ibn Hamid al-Astur
 
 Its locking lid features **four concentric double dials**, each divided into **16 positions** marked with historical Arabic **Abjad** numerals—producing **$16^8 = 4{,}294{,}967{,}296$** possible combinations. Around the same decade, the polymath **al-Jazari** documented related multi-dial mechanical locks in his *Book of Ingenious Mechanical Devices*.
 
-> **View the real historical artifact:**
-> - **The David Collection (Copenhagen) — Inv. No. 1/1984:** [davidmus.dk — Fragment of a box with a combination lock](https://www.davidmus.dk/en/collections/islamic/materials/metal/art/1-1984)
-> - **Museum With No Frontiers (MWNF) Archival Entry:** *Cast and hammered brass, inlaid with silver and copper · Late 12th / early 13th century, Seljuq Iran (Isfahan)*
->
-> *Optional for forks:* If you obtain licensed photography of the museum fragment for your own repo, place it at `docs/assets/historical-casket.jpg` and embed it alongside the mechanism schematic below.
-
 ---
 
 ## How the Mechanism Works
