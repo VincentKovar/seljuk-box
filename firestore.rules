@@ -1,0 +1,247 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net — default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Reusable Hardened Helpers ----------
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'vravok@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidDialPair(pair) {
+      return pair is map
+        && pair.keys().hasAll(['outer', 'inner'])
+        && pair.keys().hasOnly(['outer', 'inner'])
+        && pair.outer is int && pair.outer >= 0 && pair.outer <= 15
+        && pair.inner is int && pair.inner >= 0 && pair.inner <= 15;
+    }
+
+    function isValidCombo(combo) {
+      return combo is list
+        && combo.size() == 4
+        && isValidDialPair(combo[0])
+        && isValidDialPair(combo[1])
+        && isValidDialPair(combo[2])
+        && isValidDialPair(combo[3]);
+    }
+
+    function isValidChapter(data) {
+      return data is map
+        && data.keys().hasAll([
+          'id', 'order', 'title', 'subtitle', 'historicalNote', 'hint',
+          'difficulty', 'metalFinish', 'published', 'destinationType',
+          'destinationUrl', 'destinationTitle', 'destinationCaption',
+          'targetCombo', 'initialCombo', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'order', 'title', 'subtitle', 'historicalNote', 'hint',
+          'difficulty', 'metalFinish', 'published', 'destinationType',
+          'destinationUrl', 'destinationTitle', 'destinationCaption',
+          'targetCombo', 'initialCombo', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id) && data.id.size() <= 64
+        && data.order is int && data.order >= 1 && data.order <= 100
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.subtitle is string && data.subtitle.size() <= 220
+        && data.historicalNote is string && data.historicalNote.size() <= 800
+        && data.hint is string && data.hint.size() <= 300
+        && data.difficulty in ['easy', 'medium', 'hard']
+        && data.metalFinish in ['brass', 'bronze', 'silver']
+        && data.published is bool
+        && data.destinationType in ['url', 'audio', 'video', 'art']
+        && data.destinationUrl is string && data.destinationUrl.size() <= 1000
+        && data.destinationTitle is string && data.destinationTitle.size() <= 160
+        && data.destinationCaption is string && data.destinationCaption.size() <= 600
+        && isValidCombo(data.targetCombo)
+        && isValidCombo(data.initialCombo)
+        && isValidId(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data is map
+        && data.keys().hasAll(['uid', 'displayName', 'email', 'photoURL', 'lastActiveAt', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'lastActiveAt', 'createdAt'])
+        && isValidId(data.uid) && data.uid == userId
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.email is string && data.email.size() <= 200
+        && data.photoURL is string && data.photoURL.size() <= 500
+        && data.lastActiveAt is timestamp
+        && data.createdAt is timestamp;
+    }
+
+    function isValidUserProgress(data, userId, chapterId) {
+      return data is map
+        && data.keys().hasAll([
+          'userId', 'chapterId', 'status', 'attempts', 'bestMoves',
+          'bestTimeSec', 'hintsUsed', 'autoSolved', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'chapterId', 'status', 'attempts', 'bestMoves',
+          'bestTimeSec', 'hintsUsed', 'autoSolved', 'completedAt', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.userId) && data.userId == userId
+        && isValidId(data.chapterId) && data.chapterId == chapterId && chapterId.size() <= 64
+        && data.status in ['started', 'completed']
+        && data.attempts is int && data.attempts >= 1 && data.attempts <= 100000
+        && data.bestMoves is int && data.bestMoves >= 0 && data.bestMoves <= 1000000
+        && (data.bestTimeSec is int || data.bestTimeSec is float) && data.bestTimeSec >= 0 && data.bestTimeSec <= 864000
+        && data.hintsUsed is int && data.hintsUsed >= 0 && data.hintsUsed <= 10000
+        && data.autoSolved is bool
+        && (!('completedAt' in data) || data.completedAt == null || data.completedAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAnalyticsEvent(data) {
+      return data is map
+        && data.keys().hasAll([
+          'userId', 'chapterId', 'eventType', 'moves', 'durationSec',
+          'hintsUsed', 'autoSolved', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'chapterId', 'eventType', 'moves', 'durationSec',
+          'hintsUsed', 'autoSolved', 'createdAt'
+        ])
+        && isValidId(data.userId)
+        && isValidId(data.chapterId) && data.chapterId.size() <= 64
+        && data.eventType in ['chapter_started', 'chapter_completed', 'hint_used', 'auto_solve_used']
+        && data.moves is int && data.moves >= 0 && data.moves <= 1000000
+        && (data.durationSec is int || data.durationSec is float) && data.durationSec >= 0 && data.durationSec <= 864000
+        && data.hintsUsed is int && data.hintsUsed >= 0 && data.hintsUsed <= 10000
+        && data.autoSolved is bool
+        && data.createdAt is timestamp;
+    }
+
+    // ---------- Collections ----------
+
+    // Admin allowlist
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isValidId(uid) && isAdmin()
+        && incoming().keys().hasAll(['uid', 'grantedAt'])
+        && incoming().keys().hasOnly(['uid', 'grantedAt'])
+        && incoming().uid == uid
+        && incoming().grantedAt == request.time;
+    }
+
+    // Puzzle Chapters (Public read for published chapters; Admin full management)
+    match /chapters/{chapterId} {
+      allow get: if isValidId(chapterId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isValidId(chapterId)
+        && isAdmin()
+        && isValidChapter(incoming())
+        && incoming().id == chapterId
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(chapterId)
+        && isValidChapter(incoming())
+        && isAdmin()
+        && incoming().id == existing().id
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'order', 'title', 'subtitle', 'historicalNote', 'hint',
+          'difficulty', 'metalFinish', 'published', 'destinationType',
+          'destinationUrl', 'destinationTitle', 'destinationCaption',
+          'targetCombo', 'initialCombo', 'updatedAt'
+        ]);
+      allow delete: if isValidId(chapterId) && isAdmin();
+    }
+
+    // User Private Profile (PII Isolation)
+    match /users/{userId}/profile/{docId} {
+      allow get: if isValidId(userId) && isValidId(docId) && docId == 'info' && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create: if isValidId(userId) && isValidId(docId) && docId == 'info'
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().lastActiveAt == request.time;
+      allow update: if isValidId(userId) && isValidId(docId) && docId == 'info'
+        && isValidUserProfile(incoming(), userId)
+        && isOwner(userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().lastActiveAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoURL', 'lastActiveAt']);
+      allow delete: if isValidId(userId) && isValidId(docId) && isAdmin();
+    }
+
+    // User Chapter Progression
+    match /users/{userId}/progress/{chapterId} {
+      allow get: if isValidId(userId) && isValidId(chapterId) && (isOwner(userId) || isAdmin());
+      allow list: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow create: if isValidId(userId) && isValidId(chapterId)
+        && isOwner(userId)
+        && isValidUserProgress(incoming(), userId, chapterId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/chapters/$(chapterId));
+      allow update: if isValidId(userId) && isValidId(chapterId)
+        && isValidUserProgress(incoming(), userId, chapterId)
+        && (isOwner(userId) || isAdmin())
+        && incoming().userId == existing().userId
+        && incoming().chapterId == existing().chapterId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'attempts', 'bestMoves', 'bestTimeSec',
+          'hintsUsed', 'autoSolved', 'completedAt', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isValidId(chapterId) && isAdmin();
+    }
+
+    // Immutable Analytics Events
+    match /analytics_events/{eventId} {
+      allow get: if isValidId(eventId) && (isAdmin() || (isVerifiedUser() && existing().userId == request.auth.uid));
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.userId == request.auth.uid);
+      allow create: if isValidId(eventId)
+        && isVerifiedUser()
+        && isValidAnalyticsEvent(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/chapters/$(incoming().chapterId));
+      allow update: if false;
+      allow delete: if isValidId(eventId) && isAdmin();
+    }
+  }
+}

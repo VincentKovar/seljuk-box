@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-label="Architecture and mechanism diagram of the 1200 AD Seljuk 4-dial combination lockbox">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#120e0a"/>
+      <stop offset="100%" stop-color="#1c150e"/>
+    </linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f2cf7e"/>
+      <stop offset="55%" stop-color="#b88433"/>
+      <stop offset="100%" stop-color="#6b4819"/>
+    </linearGradient>
+    <radialGradient id="gem" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#a8e4ff"/>
+      <stop offset="50%" stop-color="#278ee0"/>
+      <stop offset="100%" stop-color="#0b3b66"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="960" height="400" rx="16" fill="url(#bg)" stroke="#d4a656" stroke-opacity="0.35" stroke-width="1.5"/>
+
+  <!-- Left: Top-Down 4-Dial Geometry -->
+  <text x="200" y="38" text-anchor="middle" fill="#ecc77d" font-family="Georgia, serif" font-size="14" letter-spacing="1.5">CONCENTRIC ABJAD DIAL MATRIX (16⁸)</text>
+  <rect x="64" y="58" width="272" height="272" rx="22" fill="#231910" stroke="url(#brass)" stroke-width="3"/>
+  <rect x="78" y="72" width="244" height="244" rx="16" fill="none" stroke="#8ad3d0" stroke-opacity="0.45" stroke-dasharray="6 4" stroke-width="1.5"/>
+
+  <!-- 4 Dials -->
+  <g stroke="url(#brass)" fill="#2d1f12">
+    <circle cx="142" cy="136" r="46" stroke-width="2.5"/>
+    <circle cx="142" cy="136" r="28" stroke-width="1.8" fill="#3b2815"/>
+    <circle cx="142" cy="136" r="10" fill="#8ad3d0" stroke-width="1.2"/>
+    <polygon points="142,90 136,80 148,80" fill="#f2cf7e"/>
+
+    <circle cx="258" cy="136" r="46" stroke-width="2.5"/>
+    <circle cx="258" cy="136" r="28" stroke-width="1.8" fill="#3b2815"/>
+    <circle cx="258" cy="136" r="10" fill="#8ad3d0" stroke-width="1.2"/>
+    <polygon points="258,90 252,80 264,80" fill="#f2cf7e"/>
+
+    <circle cx="142" cy="252" r="46" stroke-width="2.5"/>
+    <circle cx="142" cy="252" r="28" stroke-width="1.8" fill="#3b2815"/>
+    <circle cx="142" cy="252" r="10" fill="#8ad3d0" stroke-width="1.2"/>
+    <polygon points="142,206 136,196 148,196" fill="#f2cf7e"/>
+
+    <circle cx="258" cy="252" r="46" stroke-width="2.5"/>
+    <circle cx="258" cy="252" r="28" stroke-width="1.8" fill="#3b2815"/>
+    <circle cx="258" cy="252" r="10" fill="#8ad3d0" stroke-width="1.2"/>
+    <polygon points="258,206 252,196 264,196" fill="#f2cf7e"/>
+  </g>
+
+  <!-- Center Blue Release Gem -->
+  <circle cx="200" cy="194" r="24" fill="#18222c" stroke="url(#brass)" stroke-width="2.5"/>
+  <circle cx="200" cy="194" r="16" fill="url(#gem)"/>
+  <circle cx="200" cy="194" r="28" fill="none" stroke="#56cbff" stroke-opacity="0.55" stroke-dasharray="4 4" stroke-width="1.5"/>
+
+  <text x="200" y="362" text-anchor="middle" fill="#b9a88e" font-family="system-ui, sans-serif" font-size="12">4 Dials × 2 Rings × 16 Abjad Glyphs = 4,294,967,296 states</text>
+
+  <!-- Divider -->
+  <line x1="392" y1="48" x2="392" y2="356" stroke="#d4a656" stroke-opacity="0.25" stroke-width="1"/>
+
+  <!-- Right: State Flow & Hinge Kinematics -->
+  <text x="676" y="38" text-anchor="middle" fill="#ecc77d" font-family="Georgia, serif" font-size="14" letter-spacing="1.5">UNLOCK &amp; PERMISSION-GATE SEQUENCE</text>
+
+  <!-- Step 1 -->
+  <rect x="434" y="68" width="484" height="58" rx="10" fill="#1a130c" stroke="#d4a656" stroke-opacity="0.35"/>
+  <text x="456" y="92" fill="#f2cf7e" font-family="system-ui, sans-serif" font-size="13" font-weight="600">1. Rotate Rings (Clockwork Escapement Ticks)</text>
+  <text x="456" y="112" fill="#b9a88e" font-family="system-ui, sans-serif" font-size="11.5">Direct 3D raycast tap/right-click or mobile stepper dock. Zero tonal beeps.</text>
+
+  <!-- Arrow -->
+  <path d="M676 126 L676 144" stroke="#d4a656" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Step 2 -->
+  <rect x="434" y="148" width="484" height="58" rx="10" fill="#102130" stroke="#45b3ff" stroke-opacity="0.6"/>
+  <circle cx="900" cy="177" r="10" fill="url(#gem)"/>
+  <text x="456" y="172" fill="#a8e4ff" font-family="system-ui, sans-serif" font-size="13" font-weight="600">2. All 8 Cylinders Aligned → Blue Gem Illuminates</text>
+  <text x="456" y="192" fill="#b8d9ec" font-family="system-ui, sans-serif" font-size="11.5">Box remains latched. User push serves as an explicit gesture for media/audio/URL.</text>
+
+  <!-- Arrow -->
+  <path d="M676 206 L676 224" stroke="#45b3ff" stroke-width="1.8"/>
+
+  <!-- Step 3 -->
+  <rect x="434" y="228" width="484" height="58" rx="10" fill="#1a130c" stroke="#d4a656" stroke-opacity="0.35"/>
+  <text x="456" y="252" fill="#f2cf7e" font-family="system-ui, sans-serif" font-size="13" font-weight="600">3. Bolts Retract &amp; Hinged Lid Swings Open (102°)</text>
+  <text x="456" y="272" fill="#b9a88e" font-family="system-ui, sans-serif" font-size="11.5">Lid knuckles stay coaxially locked to the rear barrel hinges over clockwork gears.</text>
+
+  <!-- Arrow -->
+  <path d="M676 286 L676 304" stroke="#d4a656" stroke-width="1.8"/>
+
+  <!-- Step 4 -->
+  <rect x="434" y="308" width="484" height="58" rx="10" fill="#1a130c" stroke="#d4a656" stroke-opacity="0.5"/>
+  <text x="456" y="332" fill="#ecc77d" font-family="system-ui, sans-serif" font-size="13" font-weight="600">4. Destination Reveal &amp; Chapter Analytics</text>
+  <text x="456" y="352" fill="#b9a88e" font-family="system-ui, sans-serif" font-size="11.5">Launches Webpage URL, Audio, Video, or Artwork + records Firestore metrics.</text>
+</svg>

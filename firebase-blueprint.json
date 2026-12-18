@@ -1,0 +1,153 @@
+{
+  "entities": {
+    "AdminRole": {
+      "title": "Admin Role",
+      "description": "Allowlist entry granting puzzle designer and analytics administrator access.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grantedAt"]
+    },
+    "Chapter": {
+      "title": "Puzzle Chapter",
+      "description": "A single playable Seljuk lockbox chapter with its Abjad combination and unlocked destination.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "order": { "type": "integer" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "subtitle": { "type": "string", "maxLength": 220 },
+        "historicalNote": { "type": "string", "maxLength": 800 },
+        "hint": { "type": "string", "maxLength": 300 },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+        "metalFinish": { "type": "string", "enum": ["brass", "bronze", "silver"] },
+        "published": { "type": "boolean" },
+        "destinationType": { "type": "string", "enum": ["url", "audio", "video", "art"] },
+        "destinationUrl": { "type": "string", "maxLength": 1000 },
+        "destinationTitle": { "type": "string", "maxLength": 160 },
+        "destinationCaption": { "type": "string", "maxLength": 600 },
+        "targetCombo": { "type": "array", "description": "Four dial targets with outer and inner indices (0-15)." },
+        "initialCombo": { "type": "array", "description": "Four initial dial positions with outer and inner indices (0-15)." },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "order",
+        "title",
+        "subtitle",
+        "historicalNote",
+        "hint",
+        "difficulty",
+        "metalFinish",
+        "published",
+        "destinationType",
+        "destinationUrl",
+        "destinationTitle",
+        "destinationCaption",
+        "targetCombo",
+        "initialCombo",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private user account record isolating PII such as email address.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 200 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "lastActiveAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "photoURL", "lastActiveAt", "createdAt"]
+    },
+    "UserProgress": {
+      "title": "User Chapter Progress",
+      "description": "Per-user completion record and best metrics for a specific puzzle chapter.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chapterId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["started", "completed"] },
+        "attempts": { "type": "integer" },
+        "bestMoves": { "type": "integer" },
+        "bestTimeSec": { "type": "number" },
+        "hintsUsed": { "type": "integer" },
+        "autoSolved": { "type": "boolean" },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "chapterId",
+        "status",
+        "attempts",
+        "bestMoves",
+        "bestTimeSec",
+        "hintsUsed",
+        "autoSolved",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AnalyticsEvent": {
+      "title": "Puzzle Analytics Event",
+      "description": "Immutable event emitted on puzzle start, completion, hint usage, or auto-solve.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chapterId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventType": {
+          "type": "string",
+          "enum": ["chapter_started", "chapter_completed", "hint_used", "auto_solve_used"]
+        },
+        "moves": { "type": "integer" },
+        "durationSec": { "type": "number" },
+        "hintsUsed": { "type": "integer" },
+        "autoSolved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "chapterId",
+        "eventType",
+        "moves",
+        "durationSec",
+        "hintsUsed",
+        "autoSolved",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Trusted administrator UIDs allowed to manage chapters and view global analytics."
+    },
+    "/chapters/{chapterId}": {
+      "schema": { "$ref": "#/entities/Chapter" },
+      "description": "Published and draft Seljuk combination box chapters."
+    },
+    "/users/{userId}/profile/{docId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user PII profile isolated from progress and analytics."
+    },
+    "/users/{userId}/progress/{chapterId}": {
+      "schema": { "$ref": "#/entities/UserProgress" },
+      "description": "Per-user progression and best completion metrics across chapters."
+    },
+    "/analytics_events/{eventId}": {
+      "schema": { "$ref": "#/entities/AnalyticsEvent" },
+      "description": "Append-only anonymized completion and interaction events for dashboard analytics."
+    }
+  }
+}

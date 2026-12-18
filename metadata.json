@@ -1,0 +1,6 @@
+{
+  "name": "Isfahan Archive — 3D Seljuk Lockbox",
+  "description": "An interactive 3D Seljuk combination lockbox puzzle with authentic metallic geometric craftsmanship, multi-chapter progression, designer destination media tools, and completion analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

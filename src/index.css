@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+:root {
+  --bg-obsidian: #0d0a07;
+  --bg-surface: #17120d;
+  --bg-surface-elevated: #211a13;
+  --border-hairline: rgba(212, 166, 86, 0.22);
+  --border-subtle: rgba(255, 240, 210, 0.1);
+  --brass-accent: #d4a656;
+  --brass-bright: #ecc77d;
+  --text-primary: #f5ede0;
+  --text-secondary: #b9a88e;
+  --text-muted: #8b7b65;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+.font-amiri {
+  font-family: 'Amiri', Georgia, serif;
+}
+
+.font-mono-tabular {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Refined museum scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #100c08;
+}
+::-webkit-scrollbar-thumb {
+  background: #5c4322;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #7c5b2e;
+}
+
+/* Ensure touch interactions on 3D canvas never scroll the page unintentionally */
+.canvas-touch-lock {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
