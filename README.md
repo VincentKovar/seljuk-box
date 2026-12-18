@@ -143,6 +143,8 @@ npm run dev
 
 ## Credits & Historical Sources
 
-- Historical Inspiration: **Muhammad ibn Hamid al-Asturlabi al-Isfahani**, *Combination Lockbox*, 597 AH / 1200–1201 AD ([The David Collection, Inv. No. 1/1984](https://www.davidmus.dk/en/collections/islamic/materials/metal/art/1-1984)).
+<img width="1371" height="1060" alt="Screenshot 2026-12-18 at 11 09 05 AM" src="https://github.com/user-attachments/assets/72def536-0d73-4798-a246-6733ab18f1ec" />
+
+- Historical Inspiration: **Muhammad ibn Hamid al-Asturlabi al-Isfahani**, *Combination Lockbox*, 597 AH / 1200–1201 AD.
 - Related Mechanical Tradition: **Ismail al-Jazari**, *The Book of Knowledge of Ingenious Mechanical Devices* (1206 AD).
 - License: SPDX `Apache-2.0` (verify rights before redistributing third-party museum imagery or custom chapter media).
